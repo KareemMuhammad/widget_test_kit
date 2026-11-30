@@ -14,8 +14,7 @@ WidgetMatcher toBeVisible() {
     expect(
       finder,
       findsOneWidget,
-      reason:
-          'Expected widget to be visible, but it was not found in the widget tree.',
+      reason: 'Expected widget to be visible, but it was not found in the widget tree.',
     );
 
     final element = tester.element(finder);

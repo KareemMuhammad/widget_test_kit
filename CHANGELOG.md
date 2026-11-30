@@ -1,3 +1,16 @@
+## 0.4.0
+
+### ⚠️ Breaking Changes
+
+* Migrated from the deprecated `package:flutter/material.dart` (deprecated since Flutter 3.47) to the official [`material_ui`](https://pub.dev/packages/material_ui) package. Finders, matchers, and `TestApp` now use `material_ui` widget types, so apps under test should import `package:material_ui/material_ui.dart`.
+* Minimum SDK raised to Dart `3.13.0` and Flutter `3.47.0`.
+
+### 🔧 Improvements
+
+* Resolved all `deprecated_member_use` analyzer infos raised by recent Flutter SDKs.
+* Excluded `build/**` from analysis in the package and example app.
+* Updated the example app to `material_ui`.
+
 ## 0.3.0
 
 ### 🚀 New Features

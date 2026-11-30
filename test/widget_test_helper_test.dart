@@ -1,7 +1,7 @@
 // This file verifies that the barrel export works and all public symbols
 // are reachable from a single import.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:widget_test_kit/widget_test_kit.dart';
 
