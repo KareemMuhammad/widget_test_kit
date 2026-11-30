@@ -56,8 +56,14 @@ Add the package to your `dev_dependencies`:
 
 ```yaml
 dev_dependencies:
-  widget_test_kit: ^0.3.0
+  widget_test_kit: ^0.4.0
 ```
+
+> **Requirements:** Dart 3.13+ and Flutter 3.47+. Starting with 0.4.0, this package is built on
+> [`material_ui`](https://pub.dev/packages/material_ui), which replaces the deprecated
+> `package:flutter/material.dart`. Its finders and matchers target `material_ui` widget types, so
+> your app should import `package:material_ui/material_ui.dart` too. If your app still uses
+> `flutter/material.dart`, stay on `widget_test_kit: ^0.3.0`.
 
 Then import:
 
