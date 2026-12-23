@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../pump_strategy.dart';
 import '../test_app.dart';
 
 /// Extensions on [WidgetTester] for golden (snapshot) testing helpers.
@@ -26,6 +27,7 @@ extension WidgetTesterGoldenExtensions on WidgetTester {
     String name, {
     Size? surfaceSize,
     String? goldenPath,
+    PumpStrategy? pumpStrategy,
   }) async {
     if (surfaceSize != null) {
       await binding.setSurfaceSize(surfaceSize);
@@ -33,7 +35,7 @@ extension WidgetTesterGoldenExtensions on WidgetTester {
     }
 
     try {
-      await pumpAndSettle();
+      await pumpWith(pumpStrategy, action: 'expectGolden');
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile(goldenPath ?? 'goldens/$name.png'),
@@ -58,8 +60,9 @@ extension WidgetTesterGoldenExtensions on WidgetTester {
     Finder finder,
     String name, {
     String? goldenPath,
+    PumpStrategy? pumpStrategy,
   }) async {
-    await pumpAndSettle();
+    await pumpWith(pumpStrategy, action: 'expectWidgetGolden');
     await expectLater(
       finder,
       matchesGoldenFile(goldenPath ?? 'goldens/$name.png'),
@@ -84,6 +87,7 @@ extension WidgetTesterGoldenExtensions on WidgetTester {
     required String name,
     required List<Locale> locales,
     Size? surfaceSize,
+    PumpStrategy? pumpStrategy,
   }) async {
     for (final locale in locales) {
       await pumpWidget(
@@ -92,6 +96,7 @@ extension WidgetTesterGoldenExtensions on WidgetTester {
       await expectGolden(
         '${name}_${locale.languageCode}',
         surfaceSize: surfaceSize,
+        pumpStrategy: pumpStrategy,
       );
     }
   }

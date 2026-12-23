@@ -76,6 +76,55 @@ void main() {
       );
       expect(find.text('Wrapped check'), findsOneWidget);
     });
+
+    group('default wrapper', () {
+      Finder amberBox() => find.byWidgetPredicate(
+        (widget) => widget is ColoredBox && widget.color == Colors.amber,
+      );
+
+      testWidgets('is applied when no wrapper is passed', (tester) async {
+        WidgetTestKit.configure(
+          wrapper: (app) => ColoredBox(color: Colors.amber, child: app),
+        );
+
+        await tester.pumpWidget(const TestApp(child: Text('Default')));
+
+        expect(amberBox(), findsOneWidget);
+      });
+
+      testWidgets('is replaced by an explicit wrapper', (tester) async {
+        WidgetTestKit.configure(
+          wrapper: (app) => ColoredBox(color: Colors.amber, child: app),
+        );
+
+        await tester.pumpWidget(
+          TestApp(
+            wrapper: (app) => ColoredBox(color: Colors.teal, child: app),
+            child: const Text('Explicit'),
+          ),
+        );
+
+        expect(amberBox(), findsNothing);
+      });
+
+      testWidgets('is skipped with useDefaultWrapper: false', (tester) async {
+        WidgetTestKit.configure(
+          wrapper: (app) => ColoredBox(color: Colors.amber, child: app),
+        );
+
+        await tester.pumpWidget(
+          const TestApp(useDefaultWrapper: false, child: Text('None')),
+        );
+
+        expect(amberBox(), findsNothing);
+      });
+
+      testWidgets('does not leak into the next test', (tester) async {
+        await tester.pumpWidget(const TestApp(child: Text('Clean')));
+
+        expect(amberBox(), findsNothing);
+      });
+    });
   });
 }
 

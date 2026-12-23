@@ -1,3 +1,22 @@
+## 0.5.0
+
+### 🚀 New Features
+
+* **Pump strategies** – every action helper (`swipe*`, `longPressOn`, `doubleTapOn`, `dragSliderTo`, `scrollUntilFound`, `pullToRefresh`, `navigateTo`, `goBack`, `dismissDialog`, the golden helpers, and `ScreenRobot.tapOn`/`waitForAnimations`) now takes an optional `pumpStrategy`: `PumpStrategy.settle()`, `PumpStrategy.fixed(duration)` or `PumpStrategy.frames(count)`. Screens with looping animations no longer hang tests.
+* **`WidgetTestKit.configure()`** – set a default pump strategy and a default `TestApp` wrapper once per test, group or suite. Values are restored automatically after each test, so they never leak.
+* **Shared default wrapper** – `TestApp` uses `WidgetTestKit.defaultWrapper` when no `wrapper` is passed; opt out with `useDefaultWrapper: false`.
+* **`ScreenRobot(tester, pumpStrategy: ...)`** – set the pump strategy for every interaction of a robot.
+* **`tester.pumpWith(strategy)`** – pump with an explicit or default strategy.
+
+### 🔧 Improvements
+
+* `expectThatEventually` timeouts now report the last matcher failure, how many times it pumped, and how much fake time passed. A `reason` is now added on top of the last failure instead of replacing it.
+* A settle that never finishes now fails with a `TestFailure` naming the helper and the strategy, instead of Flutter's bare `pumpAndSettle timed out`.
+
+### ⚠️ Behavior change
+
+* The default settle timeout is now **10 seconds of fake time** (Flutter's `pumpAndSettle` default is 10 minutes). If a test relies on a longer settle, pass `PumpStrategy.settle(timeout: ...)` or configure it as the default.
+
 ## 0.4.0
 
 ### ⚠️ Breaking Changes

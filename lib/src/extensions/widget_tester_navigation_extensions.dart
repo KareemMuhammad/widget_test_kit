@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../pump_strategy.dart';
+
 /// Extensions on [WidgetTester] for navigation and overlay assertions.
 ///
 /// ```dart
@@ -18,10 +20,13 @@ extension WidgetTesterNavigationExtensions on WidgetTester {
   /// ```dart
   /// await tester.navigateTo('/settings');
   /// ```
-  Future<void> navigateTo(String routeName) async {
+  Future<void> navigateTo(
+    String routeName, {
+    PumpStrategy? pumpStrategy,
+  }) async {
     final context = element(find.byType(Navigator));
     Navigator.of(context).pushNamed(routeName);
-    await pumpAndSettle();
+    await pumpWith(pumpStrategy, action: 'navigateTo');
   }
 
   /// Pops the current route (simulates pressing back) and pumps.
@@ -29,10 +34,10 @@ extension WidgetTesterNavigationExtensions on WidgetTester {
   /// ```dart
   /// await tester.goBack();
   /// ```
-  Future<void> goBack() async {
+  Future<void> goBack({PumpStrategy? pumpStrategy}) async {
     final context = element(find.byType(Navigator));
     Navigator.of(context).pop();
-    await pumpAndSettle();
+    await pumpWith(pumpStrategy, action: 'goBack');
   }
 
   /// Asserts that the current top-level route has the given [routeName].
@@ -109,7 +114,7 @@ extension WidgetTesterNavigationExtensions on WidgetTester {
   /// ```dart
   /// await tester.dismissDialog();
   /// ```
-  Future<void> dismissDialog() async {
+  Future<void> dismissDialog({PumpStrategy? pumpStrategy}) async {
     final barrier = find
         .byWidgetPredicate(
           (widget) => widget is ModalBarrier && widget.dismissible,
@@ -117,7 +122,7 @@ extension WidgetTesterNavigationExtensions on WidgetTester {
         .last;
     final barrierRect = getRect(barrier);
     await tapAt(barrierRect.topLeft + const Offset(1, 1));
-    await pumpAndSettle();
+    await pumpWith(pumpStrategy, action: 'dismissDialog');
   }
 
   /// Asserts that a [SnackBar] is visible, optionally checking its text.

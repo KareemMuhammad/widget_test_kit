@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../extensions/widget_tester_expect_extensions.dart';
 import '../matchers/widget_matcher.dart';
+import '../pump_strategy.dart';
 
 /// A base class for the **Robot / Page-Object** pattern in widget tests.
 ///
@@ -41,8 +42,21 @@ abstract class ScreenRobot {
   /// The [WidgetTester] instance used for interactions.
   final WidgetTester tester;
 
+  /// How this robot pumps after interactions such as [tapOn].
+  ///
+  /// When `null`, `WidgetTestKit.defaultPumpStrategy` is used. Set it for
+  /// screens that never settle, e.g. ones with a looping animation:
+  ///
+  /// ```dart
+  /// class FeedRobot extends ScreenRobot {
+  ///   FeedRobot(super.tester)
+  ///       : super(pumpStrategy: const PumpStrategy.frames(3));
+  /// }
+  /// ```
+  final PumpStrategy? pumpStrategy;
+
   /// Creates a robot bound to the given [tester].
-  ScreenRobot(this.tester);
+  ScreenRobot(this.tester, {this.pumpStrategy});
 
   /// Shortcut to the global [CommonFinders] instance.
   CommonFinders get find => testing.find;
@@ -52,9 +66,15 @@ abstract class ScreenRobot {
   // ---------------------------------------------------------------------------
 
   /// Taps the widget found by [finder] and pumps.
-  Future<void> tapOn(Finder finder) async {
+  ///
+  /// [pumpStrategy] overrides the robot's [ScreenRobot.pumpStrategy] for
+  /// this call only.
+  Future<void> tapOn(Finder finder, {PumpStrategy? pumpStrategy}) async {
     await tester.tap(finder);
-    await tester.pumpAndSettle();
+    await tester.pumpWith(
+      pumpStrategy ?? this.pumpStrategy,
+      action: 'ScreenRobot.tapOn',
+    );
   }
 
   /// Enters [text] into the field found by [finder] and pumps.
@@ -73,9 +93,13 @@ abstract class ScreenRobot {
     }
   }
 
-  /// Waits for animations to complete.
-  Future<void> waitForAnimations() async {
-    await tester.pumpAndSettle();
+  /// Waits for animations to complete, using [pumpStrategy] if given, else
+  /// the robot's [ScreenRobot.pumpStrategy].
+  Future<void> waitForAnimations({PumpStrategy? pumpStrategy}) async {
+    await tester.pumpWith(
+      pumpStrategy ?? this.pumpStrategy,
+      action: 'ScreenRobot.waitForAnimations',
+    );
   }
 
   // ---------------------------------------------------------------------------
