@@ -106,7 +106,7 @@ extension WidgetTesterExpectExtensions on WidgetTester {
 
     throw TestFailure(
       [
-        if (reason != null) reason,
+        ?reason,
         'expectThatEventually: Timed out after ${formatTestDuration(timeout)}.',
         'Pumped $pumps time(s) every ${formatTestDuration(pollInterval)} '
             '(${formatTestDuration(pollInterval * pumps)} of fake time).',

@@ -96,6 +96,8 @@ final class SettlePumpStrategy extends PumpStrategy {
           'Use PumpStrategy.fixed(...) or PumpStrategy.frames(...) for this '
               'call, or set it for the whole test with '
               'WidgetTestKit.configure(pumpStrategy: ...).',
+          'If the animation does finish but needs longer, raise the limit: '
+              'PumpStrategy.settle(timeout: ...).',
         ].join('\n'),
       );
     }

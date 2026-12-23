@@ -82,6 +82,7 @@ void main() {
               contains('PumpStrategy.settle(step: 100ms, timeout: 1s)'),
               contains('~10 frames'),
               contains('PumpStrategy.frames'),
+              contains('raise the limit: PumpStrategy.settle(timeout: ...)'),
             ),
           ),
         ),

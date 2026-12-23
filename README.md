@@ -276,6 +276,14 @@ await tester.pumpWith(const PumpStrategy.frames(5));
 | `PumpStrategy.fixed(duration)` | One frame, then advances fake time by `duration`. Never hangs. |
 | `PumpStrategy.frames(count, {frameDuration})` | Exactly `count` frames, 16ms apart by default. Never hangs. |
 
+Animation finishes, but needs more than 10 seconds? Raise the settle timeout, per call or as the default:
+
+```dart
+WidgetTestKit.configure(
+  pumpStrategy: const PumpStrategy.settle(timeout: Duration(minutes: 1)),
+);
+```
+
 ### Golden Test Extensions
 
 ```dart
