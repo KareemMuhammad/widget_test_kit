@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import '../matchers/widget_matcher.dart';
+import '../pump_strategy.dart';
 
 /// Extensions on [WidgetTester] for declarative widget assertions.
 ///
@@ -63,6 +64,12 @@ extension WidgetTesterExpectExtensions on WidgetTester {
   /// This is the **single place** where timeout / retry logic lives — no
   /// individual matcher needs to worry about time.
   ///
+  /// It never calls `pumpAndSettle`, so looping animations and periodic
+  /// timers can't make it hang. On timeout the [TestFailure] reports the last
+  /// matcher failure, how many times it pumped and how much fake time passed,
+  /// so you can tell "the state never arrived" apart from "it didn't wait
+  /// long enough". [reason], when given, is added at the top of the message.
+  ///
   /// ```dart
   /// await tester.expectThatEventually(
   ///   find.text('Done'),
@@ -77,8 +84,10 @@ extension WidgetTesterExpectExtensions on WidgetTester {
     Duration pollInterval = const Duration(milliseconds: 50),
     String? reason,
   }) async {
+    assert(pollInterval > Duration.zero, 'pollInterval must be positive');
     final maxAttempts = timeout.inMilliseconds ~/ pollInterval.inMilliseconds;
     TestFailure? lastFailure;
+    var pumps = 0;
 
     for (var i = 0; i <= maxAttempts; i++) {
       try {
@@ -90,13 +99,21 @@ extension WidgetTesterExpectExtensions on WidgetTester {
         lastFailure = e;
         if (i < maxAttempts) {
           await pump(pollInterval);
+          pumps++;
         }
       }
     }
 
     throw TestFailure(
-      'Timed out after $timeout. '
-      '${reason ?? lastFailure?.message ?? "Condition not met."}',
+      [
+        if (reason != null) reason,
+        'expectThatEventually: Timed out after ${formatTestDuration(timeout)}.',
+        'Pumped $pumps time(s) every ${formatTestDuration(pollInterval)} '
+            '(${formatTestDuration(pollInterval * pumps)} of fake time).',
+        'Last failure: ${lastFailure?.message?.trim() ?? 'Condition not met.'}',
+        'If the state should have arrived by now, the last failure is the '
+            'bug. If it just needs longer, raise `timeout`.',
+      ].join('\n'),
     );
   }
 

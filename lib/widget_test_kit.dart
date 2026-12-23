@@ -22,6 +22,8 @@ library;
 
 // Core
 export 'src/test_app.dart';
+export 'src/widget_test_kit_config.dart';
+export 'src/pump_strategy.dart';
 
 // Matchers
 export 'src/matchers/widget_matcher.dart';

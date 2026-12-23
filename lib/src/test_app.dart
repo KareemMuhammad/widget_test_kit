@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'widget_test_kit_config.dart';
+
 /// A minimal app wrapper for widget tests.
 ///
 /// Wraps [child] in a [MaterialApp] and [Scaffold], eliminating the
@@ -51,7 +53,14 @@ class TestApp extends StatelessWidget {
   ///   ),
   /// );
   /// ```
-  final Widget Function(Widget app)? wrapper;
+  ///
+  /// When `null`, [WidgetTestKit.defaultWrapper] is used, so a wrapper set
+  /// once with [WidgetTestKit.configure] applies to every [TestApp].
+  final TestAppWrapper? wrapper;
+
+  /// Whether to fall back to [WidgetTestKit.defaultWrapper] when [wrapper]
+  /// is `null`. Set to `false` to render this [TestApp] without it.
+  final bool useDefaultWrapper;
 
   /// Creates a [TestApp] wrapping [child].
   const TestApp({
@@ -65,6 +74,7 @@ class TestApp extends StatelessWidget {
     this.navigatorObservers,
     this.routes,
     this.wrapper,
+    this.useDefaultWrapper = true,
   });
 
   @override
@@ -81,6 +91,8 @@ class TestApp extends StatelessWidget {
       home: Scaffold(body: child),
     );
 
-    return wrapper?.call(app) ?? app;
+    final effectiveWrapper =
+        wrapper ?? (useDefaultWrapper ? WidgetTestKit.defaultWrapper : null);
+    return effectiveWrapper?.call(app) ?? app;
   }
 }

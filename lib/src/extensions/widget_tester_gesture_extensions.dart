@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../pump_strategy.dart';
+
 /// Extensions on [WidgetTester] for gesture and interaction helpers.
 ///
 /// ```dart
@@ -17,9 +19,13 @@ extension WidgetTesterGestureExtensions on WidgetTester {
   /// ```dart
   /// await tester.swipeLeft(find.byType(Dismissible));
   /// ```
-  Future<void> swipeLeft(Finder finder, {double velocity = 1000}) async {
+  Future<void> swipeLeft(
+    Finder finder, {
+    double velocity = 1000,
+    PumpStrategy? pumpStrategy,
+  }) async {
     await fling(finder, const Offset(-300, 0), velocity);
-    await pumpAndSettle();
+    await pumpWith(pumpStrategy, action: 'swipeLeft');
   }
 
   /// Flings the widget to the **right**.
@@ -27,9 +33,13 @@ extension WidgetTesterGestureExtensions on WidgetTester {
   /// ```dart
   /// await tester.swipeRight(find.byType(Dismissible));
   /// ```
-  Future<void> swipeRight(Finder finder, {double velocity = 1000}) async {
+  Future<void> swipeRight(
+    Finder finder, {
+    double velocity = 1000,
+    PumpStrategy? pumpStrategy,
+  }) async {
     await fling(finder, const Offset(300, 0), velocity);
-    await pumpAndSettle();
+    await pumpWith(pumpStrategy, action: 'swipeRight');
   }
 
   /// Flings the widget **up** (e.g. scroll up, dismiss bottom sheet).
@@ -37,9 +47,13 @@ extension WidgetTesterGestureExtensions on WidgetTester {
   /// ```dart
   /// await tester.swipeUp(find.byType(ListView));
   /// ```
-  Future<void> swipeUp(Finder finder, {double velocity = 1000}) async {
+  Future<void> swipeUp(
+    Finder finder, {
+    double velocity = 1000,
+    PumpStrategy? pumpStrategy,
+  }) async {
     await fling(finder, const Offset(0, -300), velocity);
-    await pumpAndSettle();
+    await pumpWith(pumpStrategy, action: 'swipeUp');
   }
 
   /// Flings the widget **down** (e.g. pull to refresh).
@@ -47,9 +61,13 @@ extension WidgetTesterGestureExtensions on WidgetTester {
   /// ```dart
   /// await tester.swipeDown(find.byType(RefreshIndicator));
   /// ```
-  Future<void> swipeDown(Finder finder, {double velocity = 1000}) async {
+  Future<void> swipeDown(
+    Finder finder, {
+    double velocity = 1000,
+    PumpStrategy? pumpStrategy,
+  }) async {
     await fling(finder, const Offset(0, 300), velocity);
-    await pumpAndSettle();
+    await pumpWith(pumpStrategy, action: 'swipeDown');
   }
 
   // ---------------------------------------------------------------------------
@@ -60,9 +78,9 @@ extension WidgetTesterGestureExtensions on WidgetTester {
   /// ```dart
   /// await tester.longPressOn(find.byKey(Key('item')));
   /// ```
-  Future<void> longPressOn(Finder finder) async {
+  Future<void> longPressOn(Finder finder, {PumpStrategy? pumpStrategy}) async {
     await longPress(finder);
-    await pumpAndSettle();
+    await pumpWith(pumpStrategy, action: 'longPressOn');
   }
 
   /// Performs a **double tap** on [finder] and pumps.
@@ -70,11 +88,11 @@ extension WidgetTesterGestureExtensions on WidgetTester {
   /// ```dart
   /// await tester.doubleTapOn(find.text('word'));
   /// ```
-  Future<void> doubleTapOn(Finder finder) async {
+  Future<void> doubleTapOn(Finder finder, {PumpStrategy? pumpStrategy}) async {
     await tap(finder);
     await pump(const Duration(milliseconds: 50));
     await tap(finder);
-    await pumpAndSettle();
+    await pumpWith(pumpStrategy, action: 'doubleTapOn');
   }
 
   // ---------------------------------------------------------------------------
@@ -85,7 +103,11 @@ extension WidgetTesterGestureExtensions on WidgetTester {
   /// ```dart
   /// await tester.dragSliderTo(find.byType(Slider), 0.75);
   /// ```
-  Future<void> dragSliderTo(Finder finder, double value) async {
+  Future<void> dragSliderTo(
+    Finder finder,
+    double value, {
+    PumpStrategy? pumpStrategy,
+  }) async {
     expect(
       finder,
       findsOneWidget,
@@ -97,7 +119,7 @@ extension WidgetTesterGestureExtensions on WidgetTester {
         sliderRect.left + (sliderRect.width * value.clamp(0.0, 1.0));
     final offset = Offset(targetX - currentCenter.dx, 0);
     await drag(finder, offset);
-    await pumpAndSettle();
+    await pumpWith(pumpStrategy, action: 'dragSliderTo');
   }
 
   // ---------------------------------------------------------------------------
@@ -113,6 +135,7 @@ extension WidgetTesterGestureExtensions on WidgetTester {
     Finder? scrollable,
     double delta = 100,
     int maxScrolls = 50,
+    PumpStrategy? pumpStrategy,
   }) async {
     final scrollableFinder = scrollable ?? find.byType(Scrollable).last;
     final scrollableState = state<ScrollableState>(scrollableFinder);
@@ -120,7 +143,7 @@ extension WidgetTesterGestureExtensions on WidgetTester {
     for (var i = 0; i < maxScrolls; i++) {
       if (finder.evaluate().isNotEmpty) {
         await ensureVisible(finder);
-        await pumpAndSettle();
+        await pumpWith(pumpStrategy, action: 'scrollUntilFound');
         return;
       }
 
@@ -141,7 +164,7 @@ extension WidgetTesterGestureExtensions on WidgetTester {
       findsWidgets,
       reason: 'scrollUntilFound: widget not found after $maxScrolls scrolls.',
     );
-    await pumpAndSettle();
+    await pumpWith(pumpStrategy, action: 'scrollUntilFound');
   }
 
   // ---------------------------------------------------------------------------
@@ -152,8 +175,12 @@ extension WidgetTesterGestureExtensions on WidgetTester {
   /// ```dart
   /// await tester.pullToRefresh(find.byType(RefreshIndicator));
   /// ```
-  Future<void> pullToRefresh(Finder finder, {double distance = 300}) async {
+  Future<void> pullToRefresh(
+    Finder finder, {
+    double distance = 300,
+    PumpStrategy? pumpStrategy,
+  }) async {
     await drag(finder, Offset(0, distance));
-    await pumpAndSettle();
+    await pumpWith(pumpStrategy, action: 'pullToRefresh');
   }
 }

@@ -129,6 +129,33 @@ void main() {
         ),
       );
     });
+
+    testWidgets('timeout message reports pumps, fake time and last failure', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const TestApp(child: SizedBox()));
+
+      await expectLater(
+        () => tester.expectThatEventually(
+          find.text('Never'),
+          matchers: [toBeVisible()],
+          timeout: const Duration(milliseconds: 200),
+          reason: 'Profile should load',
+        ),
+        throwsA(
+          isA<TestFailure>().having(
+            (e) => e.message,
+            'message',
+            allOf(
+              startsWith('Profile should load'),
+              contains('Timed out after 200ms'),
+              contains('Pumped 4 time(s) every 50ms (200ms of fake time)'),
+              contains('Last failure:'),
+            ),
+          ),
+        ),
+      );
+    });
   });
 }
 

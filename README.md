@@ -56,7 +56,7 @@ Add the package to your `dev_dependencies`:
 
 ```yaml
 dev_dependencies:
-  widget_test_kit: ^0.4.0
+  widget_test_kit: ^0.5.0
 ```
 
 > **Requirements:** Dart 3.13+ and Flutter 3.47+. Starting with 0.4.0, this package is built on
@@ -98,6 +98,28 @@ await tester.pumpWidget(
 );
 ```
 
+#### Shared default wrapper — define it once
+
+Instead of repeating the same `wrapper` in every test, set it once. Every `TestApp` without its own `wrapper` picks it up, and it's restored automatically after each test:
+
+```dart
+void main() {
+  setUp(() {
+    WidgetTestKit.configure(
+      wrapper: (app) => ProviderScope(overrides: testOverrides, child: app),
+    );
+  });
+
+  testWidgets('login', (tester) async {
+    await tester.pumpWidget(const TestApp(child: LoginScreen())); // wrapped
+  });
+}
+```
+
+For the whole suite, set `WidgetTestKit.defaultWrapper` in `test/flutter_test_config.dart`. A test can still pass its own `wrapper`, or opt out with `useDefaultWrapper: false`.
+
+This also keeps AI coding agents consistent: there's one obvious place for test setup, so they reuse it instead of inventing a new one in every file.
+
 ### Expectation Extensions
 
 #### `expectThat` — multiple matchers at once
@@ -123,6 +145,15 @@ await tester.expectThatEventually(
   matchers: [toBeVisible()],
   timeout: const Duration(seconds: 3),
 );
+```
+
+It pumps in fixed steps and never calls `pumpAndSettle`, so looping animations can't make it hang. On timeout, the failure tells you why:
+
+```
+expectThatEventually: Timed out after 3s.
+Pumped 60 time(s) every 50ms (3s of fake time).
+Last failure: Expected: exactly one matching candidate … Expected widget to be visible, but it was not found in the widget tree.
+If the state should have arrived by now, the last failure is the bug. If it just needs longer, raise `timeout`.
 ```
 
 #### `not()` — negate any matcher
@@ -211,6 +242,39 @@ await tester.scrollUntilFound(find.text('Item 99'));
 // Pull to refresh
 await tester.pullToRefresh(find.byType(RefreshIndicator));
 ```
+
+### Pump Strategies — screens that never settle
+
+Action helpers (gestures, navigation, goldens, `ScreenRobot.tapOn`) call `pumpAndSettle` by default. On a screen with a looping animation (an indeterminate spinner, a shimmer, a ticker) that would never settle, so choose how to pump instead:
+
+```dart
+// Per call
+await tester.longPressOn(
+  find.byKey(Key('item')),
+  pumpStrategy: const PumpStrategy.frames(3),
+);
+
+// For a whole test or group
+setUp(() {
+  WidgetTestKit.configure(
+    pumpStrategy: const PumpStrategy.fixed(Duration(milliseconds: 500)),
+  );
+});
+
+// For a robot
+class FeedRobot extends ScreenRobot {
+  FeedRobot(super.tester) : super(pumpStrategy: const PumpStrategy.frames(3));
+}
+
+// Directly
+await tester.pumpWith(const PumpStrategy.frames(5));
+```
+
+| Strategy | What it does |
+|---|---|
+| `PumpStrategy.settle({step, timeout})` | `pumpAndSettle`, default. Fails after `timeout` (10s of fake time) with a message naming the helper and suggesting a fixed strategy. |
+| `PumpStrategy.fixed(duration)` | One frame, then advances fake time by `duration`. Never hangs. |
+| `PumpStrategy.frames(count, {frameDuration})` | Exactly `count` frames, 16ms apart by default. Never hangs. |
 
 ### Golden Test Extensions
 
